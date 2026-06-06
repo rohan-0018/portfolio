@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROHAN_M :: PORTFOLIO_OS v2.5.1</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Bebas+Neue&family=Oxanium:wght@200..800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050a05;
+    --bg2: #080f08;
+    --bg3: #0d160d;
+    --green: #00ff41;
+    --green-dim: #00cc33;
+    --green-dark: #004d10;
+    --cyan: #00e5ff;
+    --cyan-dim: #00b3cc;
+    --amber: #ffb300;
+    --amber-dim: #cc8800;
+    --red: #ff3131;
+    --white: #e0ffe0;
+    --muted: #3a5a3a;
+    --border: #1a3a1a;
+    --scanline: rgba(0,255,65,0.03);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  ::selection { background: var(--green); color: var(--bg); }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--green);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  #cursor {
+    position: fixed;
+    width: 18px; height: 18px;
+    border: 2px solid var(--cyan);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 99999;
+    transition: transform 0.1s, border-color 0.2s;
+    transform: translate(-50%, -50%);
+    mix-blend-mode: screen;
+  }
+  #cursor-dot {
+    position: fixed;
+    width: 4px; height: 4px;
+    background: var(--cyan);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 99999;
+    transform: translate(-50%, -50%);
+  }
+
+  /* Scanline overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      var(--scanline) 2px,
+      var(--scanline) 4px
+    );
+    pointer-events: none;
+    z-index: 9998;
+    animation: scanlines 8s linear infinite;
+  }
+
+  @keyframes scanlines {
+    0% { background-position: 0 0; }
+    100% { background-position: 0 100px; }
+  }
+
+  /* CRT vignette */
+  body::after {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.7) 100%);
+    pointer-events: none;
+    z-index: 9997;
+  }
+
+  /* ================== BIOS SCREEN ================== */
+  #bios {
+    position: fixed;
+    inset: 0;
+    background: #000;
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    padding: 30px 40px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    overflow: hidden;
+  }
+
+  .bios-header {
+    color: #ccc;
+    border-bottom: 1px solid #444;
+    padding-bottom: 10px;
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .bios-brand {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    color: var(--cyan);
+    letter-spacing: 3px;
+  }
+
+  .bios-line {
+    opacity: 0;
+    margin: 3px 0;
+    white-space: nowrap;
+  }
+  .bios-line.green { color: var(--green); }
+  .bios-line.amber { color: var(--amber); }
+  .bios-line.cyan  { color: var(--cyan); }
+  .bios-line.red   { color: var(--red); }
+  .bios-line.dim   { color: #666; }
+
+  #bios-progress-bar {
+    margin-top: 20px;
+    width: 0%;
+    height: 3px;
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+    transition: width 0.1s linear;
+  }
+
+  #bios-progress-text {
+    color: var(--green-dim);
+    margin-top: 6px;
+    font-size: 12px;
+  }
+
+  /* ================== NAVBAR ================== */
+  #navbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    background: rgba(5,10,5,0.95);
+    border-bottom: 1px solid var(--green-dark);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    height: 44px;
+    backdrop-filter: blur(10px);
+  }
+
+  .nav-left {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    color: var(--green);
+    letter-spacing: 3px;
+    text-shadow: 0 0 10px var(--green);
+  }
+
+  .nav-logo span { color: var(--cyan); }
+
+  .nav-links {
+    display: flex;
+    gap: 4px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 11px;
+    padding: 4px 10px;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .nav-links a:hover {
+    color: var(--green);
+    border-color: var(--green-dark);
+    background: rgba(0,255,65,0.05);
+    text-shadow: 0 0 8px var(--green);
+  }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  #live-clock {
+    color: var(--amber);
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    text-shadow: 0 0 6px var(--amber);
+  }
+
+  .nav-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .status-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 6px var(--green);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* ================== SECTIONS ================== */
+  section { padding: 80px 0; }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+
+  .section-label {
+    font-size: 11px;
+    color: var(--amber);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-label::before {
+    content: '//';
+    color: var(--muted);
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--green-dark), transparent);
+    max-width: 200px;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px;
+    color: var(--white);
+    letter-spacing: 4px;
+    margin-bottom: 40px;
+    line-height: 1;
+  }
+
+  /* ================== HERO ================== */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding-top: 44px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: 0.4;
+    mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, black, transparent);
+  }
+
+  .hero-inner {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+  }
+
+  .hero-prompt {
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hero-prompt span { color: var(--green-dim); }
+
+  .hero-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(64px, 12vw, 130px);
+    line-height: 0.9;
+    color: var(--green);
+    letter-spacing: 6px;
+    position: relative;
+    display: inline-block;
+    text-shadow: 0 0 30px rgba(0,255,65,0.3);
+  }
+
+  .hero-name.glitch {
+    animation: glitch 5s infinite;
+  }
+
+  .hero-name::before,
+  .hero-name::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    font-family: inherit;
+    font-size: inherit;
+    letter-spacing: inherit;
+  }
+
+  .hero-name::before {
+    color: var(--cyan);
+    clip-path: polygon(0 30%, 100% 30%, 100% 50%, 0 50%);
+    animation: glitch-top 5s infinite;
+    opacity: 0;
+  }
+
+  .hero-name::after {
+    color: var(--red);
+    clip-path: polygon(0 60%, 100% 60%, 100% 80%, 0 80%);
+    animation: glitch-bottom 5s infinite;
+    opacity: 0;
+  }
+
+  @keyframes glitch {
+    0%, 90%, 100% { transform: none; }
+    91% { transform: skewX(-2deg); }
+    92% { transform: skewX(2deg) translateX(-3px); }
+    93% { transform: none; }
+  }
+
+  @keyframes glitch-top {
+    0%, 89%, 100% { opacity: 0; transform: none; }
+    90% { opacity: 0.8; transform: translateX(-4px); }
+    91% { opacity: 0.6; transform: translateX(4px); }
+    92% { opacity: 0; }
+  }
+
+  @keyframes glitch-bottom {
+    0%, 91%, 100% { opacity: 0; transform: none; }
+    92% { opacity: 0.8; transform: translateX(4px); }
+    93% { opacity: 0.5; transform: translateX(-4px); }
+    94% { opacity: 0; }
+  }
+
+  .hero-subtitle {
+    font-family: 'Oxanium', sans-serif;
+    font-size: 18px;
+    color: var(--cyan);
+    letter-spacing: 4px;
+    margin-top: 12px;
+    margin-bottom: 32px;
+    text-transform: uppercase;
+  }
+
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 36px;
+  }
+
+  .hero-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .hero-meta-item a {
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .hero-meta-item a:hover { color: var(--cyan); }
+
+  .hero-meta-item .icon { color: var(--green-dim); }
+
+  /* Terminal in hero */
+  .hero-terminal {
+    background: rgba(0,0,0,0.7);
+    border: 1px solid var(--green-dark);
+    border-radius: 6px;
+    width: 100%;
+    max-width: 600px;
+    overflow: hidden;
+    box-shadow: 0 0 30px rgba(0,255,65,0.08), inset 0 0 30px rgba(0,0,0,0.5);
+  }
+
+  .terminal-titlebar {
+    background: #0d1a0d;
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid var(--green-dark);
+  }
+
+  .tb-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+  }
+  .tb-dot.red   { background: #ff5f57; }
+  .tb-dot.amber { background: var(--amber); }
+  .tb-dot.green { background: var(--green); }
+
+  .tb-title {
+    margin-left: 8px;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  .terminal-body {
+    padding: 16px 20px;
+    min-height: 150px;
+    font-size: 13px;
+  }
+
+  .t-line {
+    margin: 3px 0;
+    display: flex;
+    gap: 8px;
+  }
+
+  .t-prompt { color: var(--green); flex-shrink: 0; }
+  .t-cmd    { color: var(--white); }
+  .t-out    { color: var(--cyan-dim); }
+  .t-comment { color: var(--muted); }
+
+  #typing-cursor {
+    display: inline-block;
+    width: 8px; height: 15px;
+    background: var(--green);
+    vertical-align: middle;
+    animation: blink 1s infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  /* ================== SKILLS ================== */
+  #skills { background: var(--bg2); }
+
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+  }
+
+  .skill-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+    cursor: default;
+  }
+
+  .skill-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 0.3s;
+  }
+
+  .skill-card:hover {
+    border-color: var(--green-dark);
+    transform: translateX(4px);
+  }
+
+  .skill-card:hover::before { transform: scaleY(1); }
+
+  .skill-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .skill-icon {
+    font-size: 18px;
+    width: 32px;
+    text-align: center;
+  }
+
+  .skill-cat {
+    font-family: 'Oxanium', sans-serif;
+    font-size: 13px;
+    color: var(--amber);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .skill-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .skill-tag {
+    font-size: 10px;
+    padding: 3px 8px;
+    border: 1px solid var(--green-dark);
+    color: var(--green-dim);
+    letter-spacing: 0.5px;
+    transition: all 0.2s;
+  }
+
+  .skill-card:hover .skill-tag {
+    border-color: rgba(0,255,65,0.3);
+    color: var(--green);
+    background: rgba(0,255,65,0.05);
+  }
+
+  /* ================== EXPERIENCE / TIMELINE ================== */
+  #experience {}
+
+  .timeline {
+    position: relative;
+    padding-left: 32px;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(180deg, var(--green), var(--cyan), var(--amber));
+    opacity: 0.4;
+  }
+
+  .timeline-item {
+    position: relative;
+    margin-bottom: 48px;
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: opacity 0.5s, transform 0.5s;
+  }
+
+  .timeline-item.visible {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .timeline-dot {
+    position: absolute;
+    left: -37px;
+    top: 4px;
+    width: 10px; height: 10px;
+    border: 2px solid var(--green);
+    border-radius: 50%;
+    background: var(--bg);
+    box-shadow: 0 0 8px var(--green);
+  }
+
+  .timeline-meta {
+    font-size: 11px;
+    color: var(--amber);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .timeline-title {
+    font-family: 'Oxanium', sans-serif;
+    font-size: 18px;
+    color: var(--white);
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+
+  .timeline-org {
+    font-size: 12px;
+    color: var(--cyan-dim);
+    margin-bottom: 12px;
+  }
+
+  .timeline-body {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  .timeline-body ul { padding-left: 20px; }
+  .timeline-body li {
+    margin-bottom: 6px;
+    color: #5a8a5a;
+    transition: color 0.2s;
+  }
+  .timeline-item:hover .timeline-body li { color: #8ab88a; }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border: 1px solid;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 10px;
+    margin-right: 6px;
+  }
+
+  .badge.green  { border-color: var(--green-dark); color: var(--green-dim); }
+  .badge.cyan   { border-color: rgba(0,229,255,0.3); color: var(--cyan-dim); }
+  .badge.amber  { border-color: rgba(255,179,0,0.3); color: var(--amber-dim); }
+
+  /* ================== PROJECTS ================== */
+  #projects { background: var(--bg2); }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 20px;
+  }
+
+  .project-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .project-card::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 0; height: 0;
+    border-style: solid;
+    border-width: 0 24px 24px 0;
+    border-color: transparent var(--green-dark) transparent transparent;
+    transition: border-color 0.3s;
+  }
+
+  .project-card:hover {
+    border-color: var(--green-dark);
+    box-shadow: 0 0 20px rgba(0,255,65,0.08), 0 0 40px rgba(0,255,65,0.04);
+    transform: translateY(-4px);
+  }
+
+  .project-card:hover::after {
+    border-color: transparent var(--green) transparent transparent;
+  }
+
+  .project-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    color: var(--border);
+    line-height: 1;
+    position: absolute;
+    top: 16px; right: 32px;
+    letter-spacing: 2px;
+    transition: color 0.3s;
+  }
+
+  .project-card:hover .project-num { color: var(--green-dark); }
+
+  .project-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .project-status-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 6px var(--green);
+    animation: pulse 2s infinite;
+  }
+
+  .project-name {
+    font-family: 'Oxanium', sans-serif;
+    font-size: 16px;
+    color: var(--white);
+    letter-spacing: 1px;
+    line-height: 1.3;
+    padding-right: 40px;
+  }
+
+  .project-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.7;
+    flex: 1;
+  }
+
+  .project-tech {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: auto;
+  }
+
+  .tech-tag {
+    font-size: 10px;
+    padding: 2px 8px;
+    background: rgba(0,229,255,0.05);
+    border: 1px solid rgba(0,229,255,0.15);
+    color: var(--cyan-dim);
+    letter-spacing: 0.5px;
+  }
+
+  .project-link {
+    font-size: 11px;
+    color: var(--amber);
+    text-decoration: none;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+    transition: color 0.2s;
+  }
+
+  .project-link:hover { color: var(--white); }
+
+  /* ================== CERTIFICATIONS ================== */
+  .cert-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 16px 20px;
+    border: 1px solid var(--border);
+    margin-bottom: 12px;
+    background: var(--bg3);
+    transition: all 0.3s;
+  }
+
+  .cert-row:hover {
+    border-color: var(--amber-dim);
+    background: rgba(255,179,0,0.03);
+  }
+
+  .cert-icon {
+    font-size: 24px;
+    width: 40px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .cert-info {}
+
+  .cert-name {
+    font-family: 'Oxanium', sans-serif;
+    font-size: 14px;
+    color: var(--amber);
+    letter-spacing: 1px;
+    margin-bottom: 2px;
+  }
+
+  .cert-issuer {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  .cert-date {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* ================== CONTACT TERMINAL ================== */
+  #contact { background: var(--bg2); }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    align-items: start;
+  }
+
+  .contact-info {}
+
+  .contact-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding: 14px 18px;
+    border: 1px solid var(--border);
+    background: var(--bg3);
+    transition: all 0.3s;
+  }
+
+  .contact-item:hover {
+    border-color: var(--green-dark);
+    background: rgba(0,255,65,0.03);
+  }
+
+  .contact-item-icon {
+    color: var(--green);
+    font-size: 16px;
+    margin-top: 1px;
+    flex-shrink: 0;
+  }
+
+  .contact-item-label {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .contact-item-value {
+    font-size: 13px;
+    color: var(--white);
+  }
+
+  .contact-item-value a {
+    color: var(--cyan);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .contact-item-value a:hover { color: var(--white); }
+
+  /* Interactive contact terminal */
+  .contact-terminal {
+    background: #020802;
+    border: 1px solid var(--green-dark);
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 0 20px rgba(0,255,65,0.06);
+  }
+
+  .ct-body {
+    padding: 16px;
+    min-height: 280px;
+    font-size: 13px;
+  }
+
+  #ct-output { margin-bottom: 8px; }
+
+  .ct-entry {
+    margin: 3px 0;
+    color: var(--green-dim);
+    word-break: break-all;
+  }
+
+  .ct-entry.cmd { color: var(--white); }
+  .ct-entry.err { color: var(--red); }
+  .ct-entry.ok  { color: var(--cyan); }
+  .ct-entry.info{ color: var(--amber); }
+
+  .ct-input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-top: 1px solid var(--green-dark);
+    padding: 10px 16px;
+    background: rgba(0,255,65,0.02);
+  }
+
+  .ct-prompt-label {
+    color: var(--green);
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-size: 13px;
+  }
+
+  #ct-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--white);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    caret-color: var(--green);
+  }
+
+  /* ================== FOOTER ================== */
+  footer {
+    border-top: 1px solid var(--green-dark);
+    padding: 20px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  footer span { color: var(--green-dim); }
+
+  /* ================== UTILITY ================== */
+  .glow-green { text-shadow: 0 0 10px var(--green); }
+  .glow-cyan  { text-shadow: 0 0 10px var(--cyan);  }
+  .glow-amber { text-shadow: 0 0 10px var(--amber); }
+
+  .separator {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 40px 0;
+  }
+
+  /* Scroll reveal base */
+  .reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s, transform 0.6s;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--green-dark); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--green-dim); }
+
+  @media (max-width: 768px) {
+    .contact-grid { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+    .hero-name { font-size: 56px; }
+    .section-title { font-size: 36px; }
+    #bios { padding: 16px 20px; font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div id="cursor"></div>
+<div id="cursor-dot"></div>
+
+<!-- ================== BIOS SCREEN ================== -->
+<div id="bios">
+  <div class="bios-header">
+    <div class="bios-brand">PORTFOLIO_BIOS v2.5.1</div>
+    <div style="color:#888; font-size:11px;">Copyright (C) 2025, ROHAN SYSTEMS INC.</div>
+  </div>
+  <div id="bios-lines"></div>
+  <div id="bios-progress-bar"></div>
+  <div id="bios-progress-text">Initializing...</div>
+</div>
+
+<!-- ================== NAVBAR ================== -->
+<nav id="navbar" style="display:none;">
+  <div class="nav-left">
+    <div class="nav-logo">ROHAN<span>_M</span></div>
+    <ul class="nav-links">
+      <li><a href="#hero">~/home</a></li>
+      <li><a href="#skills">./skills</a></li>
+      <li><a href="#experience">./exp</a></li>
+      <li><a href="#projects">./projects</a></li>
+      <li><a href="#contact">./contact</a></li>
+    </ul>
+  </div>
+  <div class="nav-right">
+    <div class="nav-status"><div class="status-dot"></div><span>ONLINE</span></div>
+    <div id="live-clock">00:00:00</div>
+  </div>
+</nav>
+
+<!-- ================== HERO ================== -->
+<section id="hero" style="display:none;">
+  <div class="hero-bg-grid"></div>
+  <div class="container">
+    <div class="hero-inner">
+      <div class="hero-prompt">
+        <span>rohan@portfolio</span>:~$ <span>whoami</span>
+      </div>
+
+      <div class="hero-name glitch" data-text="ROHAN M">ROHAN M</div>
+
+      <div class="hero-subtitle">Java Full Stack Developer</div>
+
+      <div class="hero-meta">
+        <div class="hero-meta-item">
+          <span class="icon">📍</span> Palladam, Tamil Nadu, India
+        </div>
+        <div class="hero-meta-item">
+          <span class="icon">📞</span> +91 88259 76048
+        </div>
+        <div class="hero-meta-item">
+          <span class="icon">✉</span>
+          <a href="mailto:rohanmmsr@gmail.com">rohanmmsr@gmail.com</a>
+        </div>
+        <div class="hero-meta-item">
+          <span class="icon">⌥</span>
+          <a href="https://github.com/rohan-0018" target="_blank">github/rohan-0018</a>
+        </div>
+        <div class="hero-meta-item">
+          <span class="icon">🔗</span>
+          <a href="https://linkedin.com/in/rohan-m" target="_blank">linkedin/rohan-m</a>
+        </div>
+      </div>
+
+      <div class="hero-terminal">
+        <div class="terminal-titlebar">
+          <div class="tb-dot red"></div>
+          <div class="tb-dot amber"></div>
+          <div class="tb-dot green"></div>
+          <div class="tb-title">bash — rohan@portfolio — 80×24</div>
+        </div>
+        <div class="terminal-body">
+          <div id="terminal-output"></div>
+          <div class="t-line">
+            <span class="t-prompt">rohan@portfolio:~$</span>
+            <span id="typing-text" class="t-cmd"></span><span id="typing-cursor"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================== SKILLS ================== -->
+<section id="skills" style="display:none;">
+  <div class="container">
+    <div class="section-label">TECHNICAL STACK</div>
+    <div class="section-title">SKILLS</div>
+
+    <div class="skills-grid">
+      <div class="skill-card reveal">
+        <div class="skill-card-header">
+          <div class="skill-icon">☕</div>
+          <div class="skill-cat">Core Java</div>
+        </div>
+        <div class="skill-tags">
+          <span class="skill-tag">OOP</span>
+          <span class="skill-tag">Collections</span>
+          <span class="skill-tag">Stream API</span>
+          <span class="skill-tag">Multi-threading</span>
+          <span class="skill-tag">Exception Handling</span>
+          <span class="skill-tag">File I/O</span>
+          <span class="skill-tag">Generics</span>
+        </div>
+      </div>
+
+      <div class="skill-card reveal" style="transition-delay:0.1s">
+        <div class="skill-card-header">
+          <div class="skill-icon">⚙</div>
+          <div class="skill-cat">Advanced Java</div>
+        </div>
+        <div class="skill-tags">
+          <span class="skill-tag">Servlets</span>
+          <span class="skill-tag">Hibernate</span>
+          <span class="skill-tag">JDBC</span>
+          <span class="skill-tag">JPA</span>
+          <span class="skill-tag">Maven</span>
+        </div>
+      </div>
+
+      <div class="skill-card reveal" style="transition-delay:0.2s">
+        <div class="skill-card-header">
+          <div class="skill-icon">🏗</div>
+          <div class="skill-cat">Architecture</div>
+        </div>
+        <div class="skill-tags">
+          <span class="skill-tag">Microservices</span>
+          <span class="skill-tag">RESTful API</span>
+          <span class="skill-tag">MVC Pattern</span>
+          <span class="skill-tag">SOLID Principles</span>
+        </div>
+      </div>
+
+      <div class="skill-card reveal" style="transition-delay:0.3s">
+        <div class="skill-card-header">
+          <div class="skill-icon">🗄</div>
+          <div class="skill-cat">Databases</div>
+        </div>
+        <div class="skill-tags">
+          <span class="skill-tag">MySQL</span>
+          <span class="skill-tag">Oracle</span>
+          <span class="skill-tag">DDL / DML</span>
+          <span class="skill-tag">Joins</span>
+          <span class="skill-tag">Stored Procedures</span>
+          <span class="skill-tag">Transactions</span>
+        </div>
+      </div>
+
+      <div class="skill-card reveal" style="transition-delay:0.4s">
+        <div class="skill-card-header">
+          <div class="skill-icon">⚛</div>
+          <div class="skill-cat">Frontend</div>
+        </div>
+        <div class="skill-tags">
+          <span class="skill-tag">React.js</span>
+          <span class="skill-tag">JavaScript ES6+</span>
+          <span class="skill-tag">HTML5</span>
+          <span class="skill-tag">CSS3</span>
+          <span class="skill-tag">React Hooks</span>
+          <span class="skill-tag">DOM</span>
+        </div>
+      </div>
+
+      <div class="skill-card reveal" style="transition-delay:0.5s">
+        <div class="skill-card-header">
+          <div class="skill-icon">🔧</div>
+          <div class="skill-cat">Tools & Process</div>
+        </div>
+        <div class="skill-tags">
+          <span class="skill-tag">Git</span>
+          <span class="skill-tag">GitHub</span>
+          <span class="skill-tag">Branching</span>
+          <span class="skill-tag">Pull Requests</span>
+          <span class="skill-tag">Agile</span>
+          <span class="skill-tag">SDLC</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================== EXPERIENCE / EDUCATION ================== -->
+<section id="experience" style="display:none;">
+  <div class="container">
+    <div class="section-label">BACKGROUND</div>
+    <div class="section-title">EXPERIENCE</div>
+
+    <div class="timeline">
+
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-meta">2021 — 2025</div>
+        <div class="timeline-title">B.E. Electronics &amp; Communication Engineering</div>
+        <div class="timeline-org">Velalar College of Engineering and Technology, Palladam, Tamil Nadu</div>
+        <div class="timeline-body">
+          <p>Graduated with <strong style="color:var(--green)">GPA: 8.1 / 10.0</strong>. Built strong foundations in OOP, data structures, algorithms, and full-stack development. Conducted IEEE-published research during final year.</p>
+          <div style="margin-top:10px">
+            <span class="badge green">GPA 8.1</span>
+            <span class="badge cyan">IEEE Published</span>
+            <span class="badge amber">Wipro Certified</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot" style="border-color:var(--amber); box-shadow:0 0 8px var(--amber)"></div>
+        <div class="timeline-meta">Oct 2024</div>
+        <div class="timeline-title">Java Full Stack Development Certification</div>
+        <div class="timeline-org">TalentNext by Wipro</div>
+        <div class="timeline-body">
+          <p>Completed industry-grade Java Full Stack certification covering Core Java, Advanced Java, Hibernate, Spring, React.js, and RESTful API development. Practical exposure to enterprise-grade coding standards and best practices.</p>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot" style="border-color:var(--cyan); box-shadow:0 0 8px var(--cyan)"></div>
+        <div class="timeline-meta">2024 — 2025</div>
+        <div class="timeline-title">IEEE Research — IoT Safety Monitoring System</div>
+        <div class="timeline-org">ICIMA 2025 | DOI: 10.1109/ICIMA64861.2025.11073919</div>
+        <div class="timeline-body">
+          <ul>
+            <li>Designed and built a real-time IoT system monitoring CH₄, H₂S, NH₃, CO, water flow, and sanitation worker heart rate — achieving 95%+ sensor accuracy</li>
+            <li>Implemented threshold-based anomaly detection with zero false negatives across 10+ simulated hazardous scenarios</li>
+            <li>Published at the 7th IEEE ICIMA 2025 — May 2025, IEEE Digital Library</li>
+          </ul>
+          <div style="margin-top:10px">
+            <span class="badge cyan">IEEE 2025</span>
+            <span class="badge green">IoT</span>
+            <span class="badge amber">95%+ Accuracy</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ================== PROJECTS ================== -->
+<section id="projects" style="display:none;">
+  <div class="container">
+    <div class="section-label">PORTFOLIO</div>
+    <div class="section-title">PROJECTS</div>
+
+    <div class="projects-grid">
+
+      <div class="project-card reveal">
+        <div class="project-num">01</div>
+        <div class="project-status">
+          <div class="project-status-dot"></div>
+          <span>PUBLISHED · IEEE 2025</span>
+        </div>
+        <div class="project-name">IoT Sewage Atmosphere &amp; Health Monitoring System</div>
+        <div class="project-desc">
+          Real-time IoT system tracking toxic gases (CH₄, H₂S, NH₃, CO), water flow levels, and sanitation workers' vital signs. Achieved 95%+ sensor accuracy with automated threshold-based alerts — zero false negatives across 10+ simulated hazardous scenarios.
+        </div>
+        <div class="project-tech">
+          <span class="tech-tag">IoT</span>
+          <span class="tech-tag">Embedded C</span>
+          <span class="tech-tag">Gas Sensors</span>
+          <span class="tech-tag">Real-time Pipeline</span>
+          <span class="tech-tag">Anomaly Detection</span>
+        </div>
+        <a href="https://doi.org/10.1109/ICIMA64861.2025.11073919" class="project-link" target="_blank">
+          ↗ DOI: 10.1109/ICIMA64861.2025.11073919
+        </a>
+      </div>
+
+      <div class="project-card reveal" style="transition-delay:0.1s">
+        <div class="project-num">02</div>
+        <div class="project-status">
+          <div class="project-status-dot" style="background:var(--amber);box-shadow:0 0 6px var(--amber)"></div>
+          <span>CERTIFIED · WIPRO</span>
+        </div>
+        <div class="project-name">Java Full Stack Microservices Application</div>
+        <div class="project-desc">
+          Enterprise-grade full stack application built during Wipro TalentNext certification. Demonstrates Microservices Architecture with RESTful APIs, Hibernate ORM for persistence, and a React.js frontend — following SOLID principles and clean code practices.
+        </div>
+        <div class="project-tech">
+          <span class="tech-tag">Java</span>
+          <span class="tech-tag">Hibernate</span>
+          <span class="tech-tag">REST API</span>
+          <span class="tech-tag">Microservices</span>
+          <span class="tech-tag">React.js</span>
+          <span class="tech-tag">MySQL</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ================== CONTACT ================== -->
+<section id="contact" style="display:none;">
+  <div class="container">
+    <div class="section-label">GET IN TOUCH</div>
+    <div class="section-title">CONTACT</div>
+
+    <div class="contact-grid">
+      <div class="contact-info reveal">
+
+        <div class="contact-item">
+          <div class="contact-item-icon">✉</div>
+          <div>
+            <div class="contact-item-label">Email</div>
+            <div class="contact-item-value">
+              <a href="mailto:rohanmmsr@gmail.com">rohanmmsr@gmail.com</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-item">
+          <div class="contact-item-icon">📞</div>
+          <div>
+            <div class="contact-item-label">Phone</div>
+            <div class="contact-item-value">+91 88259 76048</div>
+          </div>
+        </div>
+
+        <div class="contact-item">
+          <div class="contact-item-icon">⌥</div>
+          <div>
+            <div class="contact-item-label">GitHub</div>
+            <div class="contact-item-value">
+              <a href="https://github.com/rohan-0018" target="_blank">github.com/rohan-0018</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-item">
+          <div class="contact-item-icon">🔗</div>
+          <div>
+            <div class="contact-item-label">LinkedIn</div>
+            <div class="contact-item-value">
+              <a href="https://linkedin.com/in/rohan-m" target="_blank">linkedin.com/in/rohan-m</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-item">
+          <div class="contact-item-icon">📍</div>
+          <div>
+            <div class="contact-item-label">Location</div>
+            <div class="contact-item-value">Palladam, Tamil Nadu, India</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="reveal" style="transition-delay:0.2s">
+        <div class="contact-terminal">
+          <div class="terminal-titlebar">
+            <div class="tb-dot red"></div>
+            <div class="tb-dot amber"></div>
+            <div class="tb-dot green"></div>
+            <div class="tb-title">contact@rohan — interactive terminal</div>
+          </div>
+          <div class="ct-body">
+            <div id="ct-output">
+              <div class="ct-entry info">[ TYPE 'help' FOR AVAILABLE COMMANDS ]</div>
+            </div>
+          </div>
+          <div class="ct-input-row">
+            <span class="ct-prompt-label">visitor@rohan:~$&nbsp;</span>
+            <input id="ct-input" type="text" autocomplete="off" spellcheck="false" placeholder="type a command...">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================== FOOTER ================== -->
+<footer style="display:none;" id="footer">
+  <div>© 2025 <span>ROHAN M</span> — All rights reserved</div>
+  <div style="display:flex;gap:16px;align-items:center;">
+    <span>B.E. CSE · GPA 8.1</span>
+    <span style="color:var(--border)">|</span>
+    <span>IEEE Published</span>
+    <span style="color:var(--border)">|</span>
+    <span>Wipro Certified</span>
+  </div>
+  <div><span style="color:var(--muted)">Built with</span> <span>terminal aesthetics</span></div>
+</footer>
+
+<script>
+// ================== CURSOR ==================
+const cursor = document.getElementById('cursor');
+const cursorDot = document.getElementById('cursor-dot');
+let cx = 0, cy = 0;
+document.addEventListener('mousemove', e => {
+  cx = e.clientX; cy = e.clientY;
+  cursor.style.left = cx + 'px';
+  cursor.style.top = cy + 'px';
+  cursorDot.style.left = cx + 'px';
+  cursorDot.style.top = cy + 'px';
+});
+document.addEventListener('mousedown', () => cursor.style.transform = 'translate(-50%,-50%) scale(0.7)');
+document.addEventListener('mouseup',   () => cursor.style.transform = 'translate(-50%,-50%) scale(1)');
+
+// ================== CLOCK ==================
+function updateClock() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const s = String(now.getSeconds()).padStart(2,'0');
+  const el = document.getElementById('live-clock');
+  if (el) el.textContent = `${h}:${m}:${s}`;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ================== BIOS BOOT ==================
+const biosLines = [
+  { text: 'PORTFOLIO_BIOS v2.5.1  Build 20250601', cls: 'dim', delay: 100 },
+  { text: 'CPU: ROHAN_CORE i9 @ 3.6GHz — 8 Threads Active', cls: 'dim', delay: 200 },
+  { text: 'RAM: 8192MB LPDDR5 — Testing... OK', cls: 'dim', delay: 350 },
+  { text: '', cls: 'dim', delay: 400 },
+  { text: 'Detecting devices...', cls: 'amber', delay: 500 },
+  { text: '  [FOUND] Java Runtime Environment v21.0.2', cls: 'green', delay: 650 },
+  { text: '  [FOUND] Node.js v20.11.0 + React 18.2', cls: 'green', delay: 780 },
+  { text: '  [FOUND] MySQL 8.0 + Oracle DB 21c', cls: 'green', delay: 900 },
+  { text: '  [FOUND] GitHub Remote :: rohan-0018', cls: 'green', delay: 1020 },
+  { text: '  [FOUND] IEEE Certificate :: DOI 10.1109/ICIMA64861.2025', cls: 'cyan', delay: 1140 },
+  { text: '  [FOUND] Wipro TalentNext Cert :: Java Full Stack', cls: 'cyan', delay: 1260 },
+  { text: '', cls: 'dim', delay: 1300 },
+  { text: 'Loading SKILL_MODULES...', cls: 'amber', delay: 1380 },
+  { text: '  [OK] core_java.mod', cls: 'green', delay: 1480 },
+  { text: '  [OK] hibernate_orm.mod', cls: 'green', delay: 1560 },
+  { text: '  [OK] microservices.mod', cls: 'green', delay: 1640 },
+  { text: '  [OK] react_frontend.mod', cls: 'green', delay: 1720 },
+  { text: '  [OK] restful_api.mod', cls: 'green', delay: 1800 },
+  { text: '  [OK] sql_database.mod', cls: 'green', delay: 1880 },
+  { text: '', cls: 'dim', delay: 1920 },
+  { text: 'Verifying integrity... PASS', cls: 'cyan', delay: 2000 },
+  { text: 'Booting PORTFOLIO_OS...', cls: 'amber', delay: 2200 },
+  { text: '', cls: 'dim', delay: 2280 },
+  { text: '■■■■■■■■■■■■■■■■■■■■ BOOT COMPLETE', cls: 'green', delay: 2400 },
+];
+
+const biosContainer = document.getElementById('bios-lines');
+const biosProgressBar = document.getElementById('bios-progress-bar');
+const biosProgressText = document.getElementById('bios-progress-text');
+
+let biosIndex = 0;
+function showNextBiosLine() {
+  if (biosIndex >= biosLines.length) {
+    // Progress bar fill
+    let pct = 0;
+    const interval = setInterval(() => {
+      pct = Math.min(100, pct + 2);
+      biosProgressBar.style.width = pct + '%';
+      biosProgressText.textContent = `Loading portfolio... ${pct}%`;
+      if (pct >= 100) {
+        clearInterval(interval);
+        setTimeout(launchOS, 500);
+      }
+    }, 20);
+    return;
+  }
+  const line = biosLines[biosIndex];
+  setTimeout(() => {
+    const el = document.createElement('div');
+    el.className = 'bios-line ' + (line.cls || '');
+    el.textContent = line.text || '\u00A0';
+    el.style.animation = 'none';
+    el.style.opacity = '1';
+    biosContainer.appendChild(el);
+    biosContainer.scrollTop = biosContainer.scrollHeight;
+    biosIndex++;
+    showNextBiosLine();
+  }, biosIndex === 0 ? 600 : (biosLines[biosIndex].delay - (biosIndex > 0 ? biosLines[biosIndex-1].delay : 0)));
+}
+showNextBiosLine();
+
+function launchOS() {
+  const bios = document.getElementById('bios');
+  bios.style.transition = 'opacity 0.8s';
+  bios.style.opacity = '0';
+  setTimeout(() => {
+    bios.style.display = 'none';
+    // Show all sections
+    document.getElementById('navbar').style.display = 'flex';
+    document.getElementById('hero').style.display = 'flex';
+    document.getElementById('skills').style.display = 'block';
+    document.getElementById('experience').style.display = 'block';
+    document.getElementById('projects').style.display = 'block';
+    document.getElementById('contact').style.display = 'block';
+    document.getElementById('footer').style.display = 'flex';
+    startTyping();
+    initScrollReveal();
+  }, 800);
+}
+
+// ================== TYPING TERMINAL ==================
+const typingSequences = [
+  { cmd: 'cat summary.txt', output: 'Java Full Stack Developer (Fresher) | B.E. ECE | GPA 8.1', outClass: 't-out' },
+  { cmd: 'ls certifications/', output: 'wipro-talentNext-java-fullstack.cert  ieee-icima2025.pdf', outClass: 't-out' },
+  { cmd: 'git log --oneline -3', output: 'a3f91c2 feat: IoT anomaly detection — 95%+ accuracy\n2b8e017 feat: microservices REST API layer\nf1a9c88 init: java full stack project', outClass: 't-comment' },
+  { cmd: 'echo $STATUS', output: 'OPEN_TO_WORK :: seeking product engineering role', outClass: 't-out' },
+];
+
+const terminalOutput = document.getElementById('terminal-output');
+const typingText = document.getElementById('typing-text');
+let seqIdx = 0;
+
+function startTyping() {
+  setTimeout(() => runSequence(), 600);
+}
+
+function runSequence() {
+  if (seqIdx >= typingSequences.length) { seqIdx = 0; }
+  const seq = typingSequences[seqIdx++];
+  typeCommand(seq.cmd, () => {
+    // Show output
+    const lines = seq.output.split('\n');
+    lines.forEach(line => {
+      const el = document.createElement('div');
+      el.className = 't-line';
+      const span = document.createElement('span');
+      span.className = seq.outClass;
+      span.textContent = line;
+      el.appendChild(span);
+      terminalOutput.appendChild(el);
+    });
+    // Add the completed command line to output
+    typingText.textContent = '';
+    setTimeout(() => runSequence(), 2000);
+  });
+}
+
+function typeCommand(cmd, done) {
+  // Show the previous prompt+cmd in output
+  const prevLine = document.createElement('div');
+  prevLine.className = 't-line';
+  prevLine.innerHTML = `<span class="t-prompt">rohan@portfolio:~$</span> <span class="t-cmd">${escHtml(cmd)}</span>`;
+  terminalOutput.appendChild(prevLine);
+
+  typingText.textContent = '';
+  let i = 0;
+  const speed = 55;
+  function typeNext() {
+    if (i < cmd.length) {
+      typingText.textContent += cmd[i++];
+      setTimeout(typeNext, speed + Math.random() * 30);
+    } else {
+      setTimeout(() => {
+        // Clear the live typing row cmd (it's now in output)
+        typingText.textContent = '';
+        done();
+      }, 400);
+    }
+  }
+  // Actually we type in the "live" row, not the output row
+  prevLine.remove(); // remove the pre-added one
+  typeNext();
+  // After done, prevLine will be re-created
+  const finalize = done;
+  // override done to add line to output
+  arguments[1] = () => {
+    const pl = document.createElement('div');
+    pl.className = 't-line';
+    pl.innerHTML = `<span class="t-prompt">rohan@portfolio:~$</span> <span class="t-cmd">${escHtml(cmd)}</span>`;
+    terminalOutput.insertBefore(pl, terminalOutput.firstChild.nextSibling);
+    finalize();
+  };
+  // Redo
+  return typeCommand.apply(null, arguments);
+}
+
+// Simpler typeCommand
+(function() {
+  function typeCommand2(cmd, done) {
+    typingText.textContent = '';
+    let i = 0;
+    function typeNext() {
+      if (i < cmd.length) {
+        typingText.textContent += cmd[i++];
+        setTimeout(typeNext, 55 + Math.random() * 25);
+      } else {
+        setTimeout(() => {
+          // Move to output
+          const pl = document.createElement('div');
+          pl.className = 't-line';
+          pl.innerHTML = `<span class="t-prompt">rohan@portfolio:~$</span> <span class="t-cmd">${escHtml(cmd)}</span>`;
+          terminalOutput.appendChild(pl);
+          typingText.textContent = '';
+          done();
+        }, 350);
+      }
+    }
+    typeNext();
+  }
+
+  // Override the outer runSequence
+  window._runSequence2 = function() {
+    if (seqIdx >= typingSequences.length) seqIdx = 0;
+    const seq = typingSequences[seqIdx++];
+    typeCommand2(seq.cmd, () => {
+      const lines = seq.output.split('\n');
+      lines.forEach(line => {
+        const el = document.createElement('div');
+        el.className = 't-line';
+        const span = document.createElement('span');
+        span.className = seq.outClass;
+        span.textContent = line;
+        el.appendChild(span);
+        terminalOutput.appendChild(el);
+      });
+      // Keep last N lines
+      while (terminalOutput.children.length > 12) {
+        terminalOutput.removeChild(terminalOutput.firstChild);
+      }
+      setTimeout(() => window._runSequence2(), 2200);
+    });
+  };
+})();
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// Override startTyping to use the cleaner version
+function startTyping() {
+  setTimeout(() => window._runSequence2(), 800);
+}
+
+// ================== SCROLL REVEAL ==================
+function initScrollReveal() {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        if (entry.target.classList.contains('timeline-item')) {
+          entry.target.classList.add('visible');
+        }
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal, .timeline-item').forEach(el => {
+    observer.observe(el);
+  });
+}
+
+// ================== CONTACT TERMINAL ==================
+const ctInput = document.getElementById('ct-input');
+const ctOutput = document.getElementById('ct-output');
+
+const ctCommands = {
+  help: () => [
+    { text: 'Available commands:', cls: 'info' },
+    { text: '  whoami       — Who is Rohan?', cls: '' },
+    { text: '  skills       — List technical skills', cls: '' },
+    { text: '  contact      — Get contact details', cls: '' },
+    { text: '  status       — Availability status', cls: '' },
+    { text: '  github       — GitHub profile link', cls: '' },
+    { text: '  linkedin     — LinkedIn profile link', cls: '' },
+    { text: '  ieee         — IEEE publication details', cls: '' },
+    { text: '  clear        — Clear terminal', cls: '' },
+  ],
+  whoami: () => [
+    { text: 'Rohan M — Java Full Stack Developer (Fresher)', cls: 'ok' },
+    { text: 'B.E. ECE @ Velalar College, Palladam | GPA: 8.1/10', cls: '' },
+    { text: 'IEEE-published researcher | Wipro TalentNext certified', cls: '' },
+    { text: 'Passionate about clean, scalable, and testable code.', cls: '' },
+  ],
+  skills: () => [
+    { text: 'CORE: Java · OOP · Collections · Streams · Multithreading', cls: 'ok' },
+    { text: 'BACKEND: Servlets · Hibernate · JDBC · JPA · Maven', cls: 'ok' },
+    { text: 'ARCH: Microservices · RESTful API · MVC · SOLID', cls: 'ok' },
+    { text: 'DB: MySQL · Oracle · SQL · Stored Procedures', cls: 'ok' },
+    { text: 'FRONTEND: React.js · ES6+ · HTML5 · CSS3 · Hooks', cls: 'ok' },
+    { text: 'TOOLS: Git · GitHub · Agile · SDLC', cls: 'ok' },
+  ],
+  contact: () => [
+    { text: 'EMAIL    rohanmmsr@gmail.com', cls: 'ok' },
+    { text: 'PHONE    +91 88259 76048', cls: 'ok' },
+    { text: 'GITHUB   github.com/rohan-0018', cls: 'ok' },
+    { text: 'LINKEDIN linkedin.com/in/rohan-m', cls: 'ok' },
+    { text: 'LOCATION Palladam, Tamil Nadu, India', cls: 'ok' },
+  ],
+  status: () => [
+    { text: '● STATUS: OPEN_TO_WORK', cls: 'ok' },
+    { text: '  Seeking: Product Engineering / Backend / Full Stack roles', cls: '' },
+    { text: '  Notice Period: Immediate', cls: '' },
+    { text: '  Preferred: Hybrid / Remote / On-site (Tamil Nadu)', cls: '' },
+  ],
+  github: () => [
+    { text: 'Opening github.com/rohan-0018 ...', cls: 'info' },
+    { text: 'https://github.com/rohan-0018', cls: 'ok' },
+  ],
+  linkedin: () => [
+    { text: 'Opening linkedin.com/in/rohan-m ...', cls: 'info' },
+    { text: 'https://linkedin.com/in/rohan-m', cls: 'ok' },
+  ],
+  ieee: () => [
+    { text: 'PUBLICATION: IoT-based Sewage Atmosphere &amp; Health Monitoring', cls: 'ok' },
+    { text: 'CONFERENCE: 7th IEEE ICIMA 2025', cls: '' },
+    { text: 'DATE: May 2025 | IEEE Digital Library', cls: '' },
+    { text: 'DOI: 10.1109/ICIMA64861.2025.11073919', cls: 'info' },
+    { text: 'ACCURACY: 95%+ sensor accuracy | 0 false negatives', cls: 'ok' },
+  ],
+};
+
+function ctPrint(lines) {
+  lines.forEach(l => {
+    const el = document.createElement('div');
+    el.className = 'ct-entry ' + (l.cls || '');
+    el.innerHTML = l.text;
+    ctOutput.appendChild(el);
+  });
+  ctOutput.parentElement.scrollTop = ctOutput.parentElement.scrollHeight;
+}
+
+ctInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    const val = ctInput.value.trim().toLowerCase();
+    ctInput.value = '';
+
+    const cmdLine = document.createElement('div');
+    cmdLine.className = 'ct-entry cmd';
+    cmdLine.textContent = '$ ' + val;
+    ctOutput.appendChild(cmdLine);
+
+    if (val === 'clear') {
+      ctOutput.innerHTML = '';
+    } else if (ctCommands[val]) {
+      ctPrint(ctCommands[val]());
+    } else if (val) {
+      ctPrint([{ text: `Command not found: ${val}. Type 'help' for options.`, cls: 'err' }]);
+    }
+
+    ctOutput.parentElement.scrollTop = ctOutput.parentElement.scrollHeight;
+  }
+});
+
+// Focus terminal on click
+document.querySelector('.contact-terminal').addEventListener('click', () => ctInput.focus());
+</script>
+
+</body>
+</html>
